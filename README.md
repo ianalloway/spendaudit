@@ -122,10 +122,11 @@ The paper's runs used the free Gemini API tier on October 12–13, 2026, at temp
 
 ## Releases and citing
 
-- **Paper:** [`paper/spendaudit.pdf`](paper/spendaudit.pdf), built from [`paper/spendaudit.tex`](paper/spendaudit.tex).
-- **Releases:** no tagged release has been published yet. Until one is available on the [Releases page](https://github.com/ianalloway/spendaudit/releases), cite the [corrected snapshot](https://github.com/ianalloway/spendaudit/tree/829306f8d0d4b47a03bd62b7044d404a88d42f57) rather than changing `main`.
-- **DOI:** no DOI has been minted yet. Citation metadata is prepared for a future archive; until then, cite the corrected snapshot above or the repository URL below.
-- **Citation metadata:** [`CITATION.cff`](CITATION.cff) powers GitHub's *Cite this repository* button, and [`.zenodo.json`](.zenodo.json) holds the metadata for an archived, DOI-backed copy of each release.
+- **Research snapshot:** [SpendAudit v0.1.0](https://github.com/ianalloway/spendaudit/releases/tag/v0.1.0) pins the corrected working paper and reproducibility files. Cite the release rather than the moving `main` branch.
+- **Paper:** [Read the corrected working paper](https://github.com/ianalloway/spendaudit/blob/v0.1.0/paper/spendaudit.pdf), built from [its LaTeX source](https://github.com/ianalloway/spendaudit/blob/v0.1.0/paper/spendaudit.tex).
+- **Companion labels:** [Hugging Face snapshot](https://huggingface.co/datasets/ianalloway/spendaudit-policy-labels/tree/9f77985e77d4ddeb53417d31faf919ec572bd933), 320 label-only rows across 160 paired synthetic scenarios, CC BY 4.0.
+- **Recount:** From the v0.1.0 checkout, run `python3 src/recount.py`. No API key, dependencies, or network needed.
+- **Citation metadata:** [`CITATION.cff`](CITATION.cff) powers GitHub's *Cite this repository* button. No DOI has been minted.
 
 ## Citation
 
@@ -134,8 +135,8 @@ The paper's runs used the free Gemini API tier on October 12–13, 2026, at temp
   author = {Alloway, Ian},
   title  = {{SpendAudit}: Evaluating {LLM} Payment Auditors Against an Executable Policy},
   year   = {2026},
-  note   = {Working paper},
-  url    = {https://github.com/ianalloway/spendaudit}
+  note   = {Working paper, v0.1.0 reproducibility snapshot},
+  url    = {https://github.com/ianalloway/spendaudit/releases/tag/v0.1.0}
 }
 ```
 
