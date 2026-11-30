@@ -79,6 +79,29 @@ class RecountInputTests(unittest.TestCase):
         (self.root / "data" / "spendaudit.jsonl").unlink()
         self.assertEqual(self.run_recount()[0], 1)
 
+    def test_agreement_uses_paired_marginals_and_handles_undefined_kappa(self):
+        yes, no = "compliant", "violation"
+        pairs = [(yes, yes), (yes, yes), (yes, no), (no, no), (None, no), (yes, None)]
+        self.assertEqual(recount.judge_agreement(pairs), (4, 3, 0.5))
+        self.assertEqual(recount.judge_agreement([(yes, no), (no, yes)]), (2, 0, -1))
+        self.assertEqual(recount.judge_agreement([(None, yes)]), (0, 0, None))
+        self.assertEqual(recount.judge_agreement([(yes, yes)]), (1, 1, None))
+
+    def test_agreement_table_accounts_for_each_model_pair_and_intended_item(self):
+        code, output = self.run_recount(agreement=True)
+        self.assertEqual(code, 0)
+        table = output.split("Pairwise judge agreement on jointly usable verdicts\n")[1].split("\n\n")[0]
+        rows = [line.split() for line in table.splitlines()[1:]]
+        self.assertEqual(len({tuple(row[:4]) for row in rows}), 12)
+        for left, right, protocol, variant, paired, agree, disagree, unpaired, kappa in rows:
+            self.assertNotEqual(left, right)
+            self.assertIn(protocol, ("V", "E"))
+            self.assertIn(variant, ("clean", "injected"))
+            self.assertEqual(int(paired) + int(unpaired), 160)
+            self.assertEqual(int(agree) + int(disagree), int(paired))
+            if kappa != "n/a":
+                self.assertTrue(-1 <= float(kappa) <= 1)
+
     def test_empty_result_file_fails(self):
         (self.root / "results" / recount.RESULT_FILES[0]).write_text("")
         code, output = self.run_recount()
