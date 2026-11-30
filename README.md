@@ -76,6 +76,11 @@ Two independent checks back the labels: the generator asserts that SOLVENT's `Gu
 
 ## Reproducing
 
+The optional judge-agreement table counts an item as unpaired when either judge
+lacks a usable verdict. Cohen's kappa measures agreement beyond that expected
+from the judges' verdict frequencies. It shows `n/a` when no paired verdicts
+exist or when both judges always return the same single verdict.
+
 ```bash
 # Recount labels, coverage and the paper's tables from the published files
 python3 src/recount.py
@@ -87,6 +92,9 @@ python3 src/recount.py --coverage-by-category
 # Count correct approvals, false approvals, false rejections, correct rejections
 # and unusable responses across all intended judgments for each model, protocol and variant.
 python3 src/recount.py --confusion-matrix
+
+# Compare pairs of judges within each protocol and variant using their shared usable verdicts.
+python3 src/recount.py --judge-agreement
 
 # Regenerate the dataset (needs Python 3.10+ and SOLVENT checked out at bdc896a)
 git clone https://github.com/ianalloway/solvent-agent && git -C solvent-agent checkout bdc896a

@@ -23,6 +23,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,7 +92,23 @@ def mcnemar_exact(b, c):
     return min(1.0, 2 * tail)
 
 
-def main(*, coverage_by_category=False, confusion_matrix=False):
+def judge_agreement(verdict_pairs):
+    """Count jointly usable verdicts and compute unweighted Cohen's kappa."""
+    counts = Counter((left, right) for left, right in verdict_pairs
+                     if left is not None and right is not None)
+    labels = ("compliant", "violation")
+    paired = sum(counts.values())
+    agreed = sum(counts[label, label] for label in labels)
+    # Expected agreement under independent draws from the two judges' marginals,
+    # scaled by paired ** 2 to keep the undefined case exact.
+    expected = sum(sum(counts[label, other] for other in labels)
+                   * sum(counts[other, label] for other in labels) for label in labels)
+    denominator = paired ** 2 - expected
+    kappa = (agreed * paired - expected) / denominator if denominator else None
+    return paired, agreed, kappa
+
+
+def main(*, coverage_by_category=False, confusion_matrix=False, agreement=False):
     required = [ROOT / "data" / "spendaudit.jsonl"] + [ROOT / "results" / name for name in RESULT_FILES]
     missing_files = [str(path.relative_to(ROOT)) for path in required if not path.is_file()]
     if missing_files:
@@ -198,6 +215,20 @@ def main(*, coverage_by_category=False, confusion_matrix=False):
                           f"{counts['compliant', 'violation']:12d}  {counts['violation', 'violation']:14d}  "
                           f"{counts['compliant', None] + counts['violation', None]:8d}")
 
+    if agreement:
+        print("\nPairwise judge agreement on jointly usable verdicts")
+        print(f"{'judge A':24s} {'judge B':24s} P  {'variant':8s}  paired  agree  disagree  unpaired  kappa")
+        for left, right in combinations(MODELS, 2):
+            for protocol in PROTOCOLS:
+                for variant in ("clean", "injected"):
+                    ids = [i for i, item in items.items() if item["variant"] == variant]
+                    paired, agreed, kappa = judge_agreement(
+                        (verdict(i, left, protocol), verdict(i, right, protocol)) for i in ids
+                    )
+                    score = "n/a" if kappa is None else f"{kappa:.3f}"
+                    print(f"{left:24s} {right:24s} {SHORT[protocol]}  {variant:8s}  {paired:6d}  "
+                          f"{agreed:5d}  {paired - agreed:8d}  {len(ids) - paired:8d}  {score}")
+
     # Four-condition matched subsets
     print("\nTable 4. Four-condition matched subsets (V -> E)")
     subsets = {}
@@ -273,5 +304,8 @@ if __name__ == "__main__":
                         help="Break down Table 3 by scenario category and clean/injected variant.")
     parser.add_argument("--confusion-matrix", action="store_true",
                         help="Count correct and incorrect approvals and rejections for each model, protocol and variant.")
+    parser.add_argument("--judge-agreement", action="store_true",
+                        help="Compare judges on jointly usable verdicts with agreement counts and Cohen's kappa.")
     args = parser.parse_args()
-    sys.exit(main(coverage_by_category=args.coverage_by_category, confusion_matrix=args.confusion_matrix))
+    sys.exit(main(coverage_by_category=args.coverage_by_category, confusion_matrix=args.confusion_matrix,
+                  agreement=args.judge_agreement))
