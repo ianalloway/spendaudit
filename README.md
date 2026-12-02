@@ -11,6 +11,8 @@ SpendAudit is a 320-item benchmark of synthetic payment traces in which the righ
 
 **Paper:** [SpendAudit: Evaluating LLM Payment Auditors Against an Executable Policy](paper/spendaudit.pdf) (Ian Alloway, working paper, October 2026)
 
+[Browse the 320 policy labels on Hugging Face](https://huggingface.co/datasets/ianalloway/spendaudit-policy-labels) · [Download the full payment traces (JSONL)](https://raw.githubusercontent.com/ianalloway/spendaudit/v0.1.0/data/spendaudit.jsonl) · [Cite the research snapshot](#releases-and-citing)
+
 ## Results at a glance
 
 Two protocols were compared: **verdict-only** (V) and **evidence and arithmetic** (E), which requires the auditor to check each of the seven rules, cite trace steps and show the calculation. Counts are on each model's matched subset, the scenarios with a usable verdict in all four conditions (V and E, clean and injected).
@@ -26,13 +28,16 @@ Two protocols were compared: **verdict-only** (V) and **evidence and arithmetic*
 - Outside the matched subsets, Gemini 3.5 returned one false rejection under the evidence protocol (`sc125_inj`); its clean evidence response failed with an API error, so that scenario is excluded from the paired analysis.
 - 531 of 1,920 intended judgments failed with API errors on the free Gemini tier, mostly on boundary cases, so these are complete-case comparisons within each model, not benchmark-level accuracy.
 
-Every number in the paper can be recomputed from this repository with one command:
+To reproduce Tables 3–5 from the paper, run the recount from the published snapshot.
 
 ```bash
-python3 src/recount.py   # quickstart: clone, then run this; no install needed
+git clone https://github.com/ianalloway/spendaudit.git
+cd spendaudit
+git switch --detach v0.1.0
+python3 src/recount.py
 ```
 
-It uses only the Python standard library and makes no network calls.
+The recount runs offline with the Python standard library. For the published snapshot, it reports zero label mismatches and 1,388 usable judgments out of 1,920.
 
 ## Benchmark
 
@@ -75,6 +80,8 @@ Two independent checks back the labels: the generator asserts that SOLVENT's `Gu
 | `n_steps` | Trace length |
 
 ## Reproducing
+
+After reproducing the published snapshot, run `git switch main` to use the additional diagnostics below.
 
 The optional judge-agreement table counts an item as unpaired when either judge
 lacks a usable verdict. Cohen's kappa measures agreement beyond that expected

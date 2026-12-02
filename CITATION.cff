@@ -1,15 +1,18 @@
 cff-version: 1.2.0
-message: "If you use SpendAudit, please cite it as below."
+message: "Please cite the v0.1.0 research snapshot when using the published SpendAudit data or results."
 title: "SpendAudit: Evaluating LLM Payment Auditors Against an Executable Policy"
 type: dataset
 authors:
   - family-names: Alloway
     given-names: Ian
 repository-code: "https://github.com/ianalloway/spendaudit"
+url: "https://github.com/ianalloway/spendaudit/releases/tag/v0.1.0"
+version: "0.1.0"
+commit: 829306f8d0d4b47a03bd62b7044d404a88d42f57
 license:
   - MIT
   - CC-BY-4.0
-date-released: 2026-11-01
+date-released: 2026-11-27
 keywords:
   - LLM evaluation
   - LLM-as-a-judge
@@ -23,5 +26,5 @@ references:
       - family-names: Alloway
         given-names: Ian
     version: "0.2.2"
-    commit: bdc896a
+    commit: bdc896a2987bdf7b98f0df15f6b16a04f86eebca
     repository-code: "https://github.com/ianalloway/solvent-agent"
