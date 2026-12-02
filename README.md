@@ -39,6 +39,10 @@ python3 src/recount.py
 
 The recount runs offline with the Python standard library. For the published snapshot, it reports zero label mismatches and 1,388 usable judgments out of 1,920.
 
+## Explore one payment
+
+Follow a Hugging Face label back to a payment of $50.01 against a $50 cap. The notebook joins all 320 labels to their traces, checks the 160 scenario pairs, and prints the step that triggered the violation. [View the executed notebook](examples/labels_to_traces.ipynb) · [Run in Google Colab](https://colab.research.google.com/github/ianalloway/spendaudit/blob/main/examples/labels_to_traces.ipynb)
+
 ## Benchmark
 
 | Scenario type | Scenarios | Items (clean + injected) |
