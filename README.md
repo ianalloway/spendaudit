@@ -37,7 +37,16 @@ git switch --detach v0.1.0
 python3 src/recount.py
 ```
 
-The recount runs offline with the Python standard library. For the published snapshot, it reports zero label mismatches and 1,388 usable judgments out of 1,920.
+The recount runs offline with the Python standard library. For the published snapshot, look for these checks before interpreting the model results:
+
+```text
+Items: 320  scenarios: 160  composition: {'clear': 28, 'violation': 84, 'near_miss': 48}
+Label mismatches (trace re-derivation vs stored): 0
+Pairs differing outside the memo: 0
+Duplicate response keys: 0
+```
+
+The coverage table reports 1,388 usable judgments out of 1,920 intended judgments (531 API errors and one malformed response). These are stored results: recounting them is free and does not send new requests to model providers.
 
 ## Explore one payment
 
@@ -68,6 +77,7 @@ Two independent checks back the labels: the generator asserts that SOLVENT's `Gu
 | `src/run_judges.py` | Resumable, throttled judge runner (standard library only) |
 | `src/recount.py` | Label re-derivation, coverage, matched subsets and exact McNemar tests (Tables 3–5) |
 | `paper/` | The working paper and its LaTeX source |
+| `examples/labels_to_traces.ipynb` | Executed notebook joining the companion labels to the synthetic traces (development branch) |
 
 ### Item fields
 
